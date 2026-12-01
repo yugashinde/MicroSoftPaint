@@ -1,12 +1,13 @@
 package com.example.technicaldoodleia8
-
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import com.example.technicaldoodleia8.ui.theme.TechnicalDoodleIA8Theme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.RectangleShape
-
+import androidx.compose.material3.Button
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -76,6 +77,7 @@ fun ToolPanel(
     brushColor: Color,
     onColorChange: (Color) -> Unit,
     brushWidth: Float,
+    onClear: () -> Unit,
     onWidthChange: (Float) -> Unit
 ) {
     Column(modifier = Modifier.padding(8.dp)) {
@@ -83,17 +85,23 @@ fun ToolPanel(
             selectedColor = brushColor,
             onColorSelected = onColorChange
         )
+        Slider(
+                value = brushWidth,
+        onValueChange = onWidthChange,
+        valueRange = 2f..40f
+        )
+        ClearButton(onClear = onClear)
 
     }
 }
-
     @Composable
     fun DrawCanvas(
+        strokes: SnapshotStateList<Stroke>,
         brushColor: Color,
         brushWidth: Float,
         modifier: Modifier = Modifier
     ) {
-        val strokes = remember { mutableStateListOf<Stroke>() }
+        val strokes = strokes
         var currStroke by remember { mutableStateOf<Stroke?>(null) }
         Canvas(
             modifier = modifier.pointerInput(brushColor, brushWidth){
@@ -137,6 +145,7 @@ fun ToolPanel(
     fun DoodleScreen(modifier: Modifier = Modifier) {
         var brushColor by remember { mutableStateOf(Color.Black) }
         var brushWidth by remember { mutableFloatStateOf(8f) }
+        val strokes = remember { mutableStateListOf<Stroke>() }
 
         Column(modifier = modifier) {
             ColorHeader(
@@ -144,6 +153,7 @@ fun ToolPanel(
                 onColorSelected = { brushColor = it }
             )
             DrawCanvas(
+                strokes = strokes,
                 brushColor = brushColor,
                 brushWidth = brushWidth,
                 modifier = Modifier.weight(1f).fillMaxWidth()
@@ -152,6 +162,7 @@ fun ToolPanel(
                 brushColor = brushColor,
                 onColorChange = { brushColor = it },
                 brushWidth = brushWidth,
+                onClear = { strokes.clear() },
                 onWidthChange = { brushWidth = it }
             )
         }
@@ -199,9 +210,7 @@ fun ColorHeader(
         color = Color.LightGray
     ) {
         Box(modifier = Modifier.padding(8.dp)) {
-            BackHeader(
 
-            )
             ColorPicker(
                 selectedColor = selectedColor,
                 onColorSelected = onColorSelected
@@ -213,11 +222,11 @@ fun ColorHeader(
 
 
 @Composable
-fun backHeader(
-    modifier: Modifier = Modifier
+fun ClearButton(onClear: () -> Unit, modifier: Modifier = Modifier
 ){
-
+    Button(onClick = onClear, modifier = modifier) {
+        Text("Clear")
+    }
 }
-
 
 
