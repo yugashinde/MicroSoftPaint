@@ -1,6 +1,7 @@
 package com.example.technicaldoodleia8
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import com.example.technicaldoodleia8.ui.theme.TechnicalDoodleIA8Theme
@@ -35,12 +36,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.AbsoluteCutCornerShape
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.clip
-
+import kotlin.math.roundToInt
 
 
 class MainActivity : ComponentActivity() {
@@ -78,6 +83,7 @@ fun ToolPanel(
     onColorChange: (Color) -> Unit,
     brushWidth: Float,
     onClear: () -> Unit,
+    onFill: () -> Unit,
     onWidthChange: (Float) -> Unit
 ) {
     Column(modifier = Modifier.padding(8.dp)) {
@@ -85,12 +91,27 @@ fun ToolPanel(
             selectedColor = brushColor,
             onColorSelected = onColorChange
         )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("BRUSH SIZE ${brushWidth.roundToInt()}")
+
+        }
         Slider(
                 value = brushWidth,
-        onValueChange = onWidthChange,
+        onValueChange = onWidthChange, modifier = Modifier.width(300
+            .dp).height(10.dp),
         valueRange = 2f..40f
         )
-        ClearButton(onClear = onClear)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ){
+            FillButton(onFill = onFill)
+            ClearButton(onClear = onClear)}
+
+
 
     }
 }
@@ -99,6 +120,7 @@ fun ToolPanel(
         strokes: SnapshotStateList<Stroke>,
         brushColor: Color,
         brushWidth: Float,
+        canvasColor: Color,
         modifier: Modifier = Modifier
     ) {
         val strokes = strokes
@@ -125,6 +147,7 @@ fun ToolPanel(
                 )
             }
         ) {
+            drawRect(color = canvasColor)
             val allStrokes = strokes + listOfNotNull(currStroke)
             allStrokes.forEach { stroke ->
                 stroke.points.zipWithNext { start, end ->
@@ -146,25 +169,28 @@ fun ToolPanel(
         var brushColor by remember { mutableStateOf(Color.Black) }
         var brushWidth by remember { mutableFloatStateOf(8f) }
         val strokes = remember { mutableStateListOf<Stroke>() }
+        var canvasColor by remember { mutableStateOf(Color.White) }
 
         Column(modifier = modifier) {
-            ColorHeader(
-                selectedColor = brushColor,
-                onColorSelected = { brushColor = it }
+            ToolPanel(
+                brushColor = brushColor,
+                onColorChange = { brushColor = it },
+                brushWidth = brushWidth,
+                onClear = {
+                    strokes.clear()
+                    canvasColor = Color.White
+                },
+                onFill = { canvasColor = brushColor },
+                onWidthChange = { brushWidth = it }
             )
             DrawCanvas(
                 strokes = strokes,
                 brushColor = brushColor,
                 brushWidth = brushWidth,
+                canvasColor = canvasColor,
                 modifier = Modifier.weight(1f).fillMaxWidth()
             )
-            ToolPanel(
-                brushColor = brushColor,
-                onColorChange = { brushColor = it },
-                brushWidth = brushWidth,
-                onClear = { strokes.clear() },
-                onWidthChange = { brushWidth = it }
-            )
+
         }
     }
 @Composable
@@ -199,34 +225,25 @@ fun ColorButton(color: Color, isSelected: Boolean, onClick: () -> Unit) {
 
         }
     }
-@Composable
-fun ColorHeader(
-    selectedColor: Color,
-    onColorSelected: (Color) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = Color.LightGray
-    ) {
-        Box(modifier = Modifier.padding(8.dp)) {
-
-            ColorPicker(
-                selectedColor = selectedColor,
-                onColorSelected = onColorSelected
-            )
-
-        }
-    }
-}
 
 
 @Composable
-fun ClearButton(onClear: () -> Unit, modifier: Modifier = Modifier
+fun ClearButton(onClear: () -> Unit, modifier: Modifier = Modifier,
 ){
-    Button(onClick = onClear, modifier = modifier) {
+    Button(onClick = onClear, modifier = modifier.padding(4.dp),shape = RectangleShape
+
+        ) {
         Text("Clear")
     }
 }
 
-
+@Composable
+fun FillButton(onFill: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onFill,
+        modifier = modifier.padding(4.dp),
+        shape = RectangleShape
+    ) {
+        Text("Fill")
+    }
+}
