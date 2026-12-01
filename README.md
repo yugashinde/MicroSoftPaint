@@ -1,4 +1,9 @@
 # MicroSoftPaint
+
+Link to Video :
+Link to 
+Andriod App developed in Android Studios with Kotlin as the primary language 
+
 https://developer.android.com/develop/ui/compose/mental-model  used to understand the basics of creating a composable 
 
 https://developer.android.com/develop/ui/compose/components/button helped with all buttons involved in the tool panels. I think this helped me link between kotlin and other languages I know 
